@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boss Battle RPG</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#111827;
+    color:white;
+    font-family:Arial,sans-serif;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.game{
+    text-align:center;
+    width:500px;
+}
+
+.character{
+    font-size:120px;
+}
+
+.health-container{
+    width:100%;
+    height:25px;
+    background:#444;
+    border-radius:20px;
+    overflow:hidden;
+    margin-top:10px;
+}
+
+.health-bar{
+    height:100%;
+    width:100%;
+    transition:.4s;
+}
+
+#playerBar{
+    background:limegreen;
+}
+
+#bossBar{
+    background:red;
+}
+
+.info{
+    margin:10px 0;
+}
+
+.buttons{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin-top:20px;
+    flex-wrap:wrap;
+}
+
+button{
+    padding:12px 18px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.attack-btn{
+    background:#ef4444;
+    color:white;
+}
+
+.heal-btn{
+    background:#22c55e;
+    color:white;
+}
+
+.shield-btn{
+    background:#3b82f6;
+    color:white;
+}
+
+#damageText{
+    position:absolute;
+    top:150px;
+    left:50%;
+    transform:translateX(-50%);
+    font-size:40px;
+    color:gold;
+    font-weight:bold;
+    opacity:0;
+}
+
+.showDamage{
+    animation:damage .8s forwards;
+}
+
+@keyframes damage{
+    from{
+        opacity:1;
+        transform:translate(-50%,0);
+    }
+    to{
+        opacity:0;
+        transform:translate(-50%,-80px);
+    }
+}
+
+.hit{
+    animation:hit .3s;
+}
+
+@keyframes hit{
+    0%{transform:translateX(0)}
+    25%{transform:translateX(-10px)}
+    50%{transform:translateX(10px)}
+    75%{transform:translateX(-10px)}
+    100%{transform:translateX(0)}
+}
+
+#result{
+    margin-top:20px;
+    font-size:28px;
+    font-weight:bold;
+}
+
+.stats{
+    margin-top:15px;
+    display:flex;
+    justify-content:space-around;
+}
+
+</style>
+</head>
+<body>
+
+<div class="game">
+
+    <div id="damageText"></div>
+
+    <h2>👨 Player</h2>
+
+    <div class="health-container">
+        <div id="playerBar" class="health-bar"></div>
+    </div>
+
+    <p id="playerHp">100 / 100 HP</p>
+
+    <br>
+
+    <div id="boss" class="character">👹</div>
+
+    <div class="health-container">
+        <div id="bossBar" class="health-bar"></div>
+    </div>
+
+    <p id="bossHp">100 / 100 HP</p>
+
+    <div class="stats">
+        <h3>💰 Coin: <span id="coin">0</span></h3>
+        <h3>⭐ Level: <span id="level">1</span></h3>
+    </div>
+
+    <div class="buttons">
+        <button class="attack-btn" id="attackBtn">⚔️ Attack</button>
+        <button class="heal-btn" id="healBtn">❤️ Heal</button>
+        <button class="shield-btn" id="shieldBtn">🛡 Shield</button>
+    </div>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+
+let playerHealth = 100;
+let bossHealth = 100;
+
+let level = 1;
+let coins = 0;
+
+let shieldActive = false;
+
+const playerHp = document.getElementById("playerHp");
+const bossHp = document.getElementById("bossHp");
+
+const playerBar = document.getElementById("playerBar");
+const bossBar = document.getElementById("bossBar");
+
+const damageText = document.getElementById("damageText");
+
+const coinText = document.getElementById("coin");
+const levelText = document.getElementById("level");
+
+const result = document.getElementById("result");
+
+const attackBtn = document.getElementById("attackBtn");
+const healBtn = document.getElementById("healBtn");
+const shieldBtn = document.getElementById("shieldBtn");
+
+const boss = document.getElementById("boss");
+
+function updateUI(){
+
+    playerHp.textContent =
+    `${playerHealth} / 100 HP`;
+
+    bossHp.textContent =
+    `${bossHealth} / 100 HP`;
+
+    playerBar.style.width =
+    playerHealth + "%";
+
+    bossBar.style.width =
+    bossHealth + "%";
+
+    coinText.textContent = coins;
+    levelText.textContent = level;
+}
+
+function showDamage(text){
+
+    damageText.textContent = text;
+
+    damageText.classList.remove("showDamage");
+
+    void damageText.offsetWidth;
+
+    damageText.classList.add("showDamage");
+}
+
+function bossAttack(){
+
+    if(bossHealth <= 0) return;
+
+    let damage =
+    Math.floor(Math.random()*11)+10;
+
+    if(Math.random() < 0.25){
+        damage *= 2;
+        showDamage(`🔥 Boss Critical -${damage}`);
+    }
+    else{
+        showDamage(`-${damage}`);
+    }
+
+    if(shieldActive){
+        damage = Math.floor(damage / 2);
+        shieldActive = false;
+    }
+
+    playerHealth -= damage;
+
+    if(playerHealth < 0){
+        playerHealth = 0;
+    }
+
+    updateUI();
+
+    if(playerHealth === 0){
+        result.innerHTML =
+        "💀 YOU LOST!";
+    }
+}
+
+attackBtn.addEventListener("click",()=>{
+
+    if(playerHealth <=0 || bossHealth <=0)
+    return;
+
+    let damage = 20;
+
+    if(Math.random() < 0.2){
+        damage *= 2;
+        showDamage(`✨ Critical -${damage}`);
+    }
+    else{
+        showDamage(`-${damage}`);
+    }
+
+    boss.classList.add("hit");
+
+    bossHealth -= damage;
+
+    if(bossHealth < 0){
+        bossHealth = 0;
+    }
+
+    updateUI();
+
+    setTimeout(()=>{
+        boss.classList.remove("hit");
+    },300);
+
+    if(bossHealth === 0){
+
+        coins += 100;
+        level++;
+
+        boss.innerHTML = "💀";
+
+        result.innerHTML =
+        "🏆 G'ALABA!";
+
+        return;
+    }
+
+    setTimeout(bossAttack,700);
+
+});
+
+healBtn.addEventListener("click",()=>{
+
+    if(playerHealth <=0 || bossHealth <=0)
+    return;
+
+    playerHealth += 20;
+
+    if(playerHealth > 100){
+        playerHealth = 100;
+    }
+
+    showDamage("❤️ +20 HP");
+
+    updateUI();
+
+    setTimeout(bossAttack,700);
+
+});
+
+shieldBtn.addEventListener("click",()=>{
+
+    if(playerHealth <=0 || bossHealth <=0)
+    return;
+
+    shieldActive = true;
+
+    showDamage("🛡 Shield");
+
+    setTimeout(bossAttack,700);
+
+});
+
+updateUI();
+
+</script>
+
+</body>
+</html>
